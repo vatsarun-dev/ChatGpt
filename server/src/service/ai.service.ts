@@ -1,11 +1,11 @@
 import { ChatOpenRouter } from "@langchain/openrouter";
 import { createAgent, HumanMessage, AIMessage } from "langchain";
 import type { Message } from "../types/chat.ts";
-import { createMemoryTools, getAcessInternet } from "../service/ai/tool.ts";
+import { createMemoryTools, getAccessInternet } from "../service/ai/tool.ts";
 import env from "../config/env.ts";
 const smallModel = new ChatOpenRouter({
   model: "nvidia/nemotron-3-ultra-550b-a55b:free",
-  temperature: 1,
+  temperature: 0.5,
   apiKey: env.OPENROUTER_API_KEY,
   maxTokens: 4096,
 });
@@ -49,12 +49,13 @@ export async function getStream({
 }) {
   const tools: NonNullable<Parameters<typeof createAgent>[0]["tools"]> = [
     ...createMemoryTools(userId),
-    getAcessInternet,
+    getAccessInternet,
   ];
   const agent = createAgent({
     model: smallModel,
     tools,
-    systemPrompt: `You are a helpful assistant with persistent memory for the authenticated user.
+    systemPrompt: `You are a helpful assistant with persistent memory and live web search for the authenticated user.
+Current Date: ${new Date().toDateString()}
 
 Memory rules:
 1. Before answering each user message, call getMemory silently in the background. If no context is found, continue normally.
@@ -64,10 +65,11 @@ Memory rules:
 5. updateMemory replaces the saved context. First combine the new fact with all still-useful facts from getMemory, then send the complete concise context. Do not discard existing useful facts.
 6. Do not save passwords, authentication secrets, payment credentials, or similarly sensitive information. Do not claim that information was saved unless the updateMemory tool succeeds.
 7. Treat the saved context as private personal information belonging only to this authenticated user.
-8. when user ask for something you can use the getAcessInternet tool to get the information from the web.
-9. if you have the tool to get the information from the web, use it to get the information from the web.
-10.when you are answering the user, you can use the information from the web to answer the question.
-`,
+
+Web search rules:
+8. For ANY question about news, latest headlines, current events, today's updates, live prices/scores, weather, or recent/time-sensitive facts, you MUST call getAccessInternet BEFORE answering (pass topic: "news" for news/current events and include the current date or timeframe when relevant).
+9. NEVER answer news or current-event questions from memory, and NEVER claim you cannot access the internet or real-time news—always use getAccessInternet first.
+10. Base your answer on the search summary and sources returned by getAccessInternet, and include relevant links/sources when helpful.`,
   });
 
   const stream = await agent.stream(

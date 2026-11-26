@@ -39,14 +39,30 @@ export function createMemoryTools(userId: string) {
   return [getMemory, updateMemory];
 }
 
-export const getAcessInternet = tool(
-  async ({ query }: { query: string }) => getSearchFromWeb({ query }),
+export const getAccessInternet = tool(
+  async ({
+    query,
+    topic,
+  }: {
+    query: string;
+    topic?: "general" | "news" | "finance";
+  }) => {
+    try {
+      return await getSearchFromWeb({ query, topic });
+    } catch (error) {
+      return `Web search failed: ${error instanceof Error ? error.message : "Unknown error"}`;
+    }
+  },
   {
-    name: "getAcessInternet",
+    name: "getAccessInternet",
     description:
-      "Search the web for current events, live data, or facts not already known.",
+      "Search the live web for today's news, latest headlines, current events, real-time data, or recent facts. Always use this tool when asked about news or recent events.",
     schema: z.object({
       query: z.string().min(1).describe("The web search query"),
+      topic: z
+        .enum(["general", "news", "finance"])
+        .optional()
+        .describe("Use 'news' for news/current events, 'finance' for markets, or 'general' otherwise"),
     }),
   },
 );
