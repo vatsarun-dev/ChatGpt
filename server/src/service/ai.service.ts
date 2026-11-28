@@ -80,7 +80,7 @@ Web search rules:
       }),
     },
     {
-      streamMode: "messages",
+      streamMode: ["messages", "values"],
       configurable: {
         userId: userId,
       },

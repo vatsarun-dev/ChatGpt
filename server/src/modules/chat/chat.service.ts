@@ -60,23 +60,26 @@ export default class ChatService {
     let aiMessage: string = "";
 
     try {
-      for await (const [token] of stream) {
-        if (
-          typeof token?.getType === "function" &&
-          token.getType() !== "ai"
-        ) {
-          continue;
-        }
-        const content = token.content;
-        if (typeof content !== "string" || !content) continue;
+      for await (const [mode, data] of stream) {
+        if (mode === "messages") {
+          const [metadata, token] = data;
+          if (
+            typeof token?.getType === "function" &&
+            token.getType() !== "ai"
+          ) {
+            continue;
+          }
+          const content = token.content;
+          if (typeof content !== "string" || !content) continue;
 
-        aiMessage += content;
-        const event = content
-          .split("\n")
-          .map((line) => `data: ${line}`)
-          .join("\n");
-        res.write(`${event}\n\n`);
-        (res as Response & { flush?: () => void }).flush?.();
+          aiMessage += content;
+          const event = content
+            .split("\n")
+            .map((line) => `data: ${line}`)
+            .join("\n");
+          res.write(`${event}\n\n`);
+          (res as Response & { flush?: () => void }).flush?.();
+        }
       }
       await this.messageRepo.createMessage({
         content: aiMessage,
