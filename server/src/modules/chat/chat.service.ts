@@ -108,7 +108,7 @@ export default class ChatService {
             newMessage.tool_calls?.length
           ) {
             await this.messageRepo.createMessage({
-              content: extractTextContent(newMessage.content) || "NO CONTENT",
+              content: extractTextContent(newMessage.text) || "NO CONTENT",
               author: "ai",
               conversationId: activeConversationId,
               toolCalls: newMessage.tool_calls.map((call) => ({
@@ -117,21 +117,17 @@ export default class ChatService {
                 id: call.id ?? null,
               })),
             });
-          } else if (newMessage instanceof ToolMessage) {
+          } else if (newMessage && ToolMessage.isInstance(newMessage)) {
             await this.messageRepo.createMessage({
-              content: extractTextContent(newMessage.content),
-              author: "ai",
+              content: extractTextContent(newMessage.text) || "no response",
+              author: "tool",
               conversationId: activeConversationId,
-              toolCallId: newMessage.tool_call_id as string,
+              toolCallId: newMessage.tool_call_id,
             });
           }
         }
       }
-      await this.messageRepo.createMessage({
-        content: aiMessage,
-        author: "ai",
-        conversationId: activeConversationId,
-      });
+
       await this.conversationRepo.touch(activeConversationId);
       res.end();
     } catch (error) {

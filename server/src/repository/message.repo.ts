@@ -20,7 +20,11 @@ export default class MessageRepo {
       .sort({ createdAt: 1 })
       .lean();
     return messages.map((message) => {
-      if (message.author !== "ai" && message.author !== "user") {
+      if (
+        message.author !== "ai" &&
+        message.author !== "user" &&
+        message.author !== "tool"
+      ) {
         throw new Error(`Unexpected message author: ${message.author}`);
       }
 
@@ -31,6 +35,8 @@ export default class MessageRepo {
         conversationId: String(message.conversationId),
         createdAt: message.createdAt,
         updatedAt: message.updatedAt,
+        toolCallId: message.toolCallId,
+        toolCalls: message.toolCalls,
       };
     });
   }

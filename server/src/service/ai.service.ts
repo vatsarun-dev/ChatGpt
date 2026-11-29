@@ -1,5 +1,5 @@
 import { ChatOpenRouter } from "@langchain/openrouter";
-import { createAgent, HumanMessage, AIMessage } from "langchain";
+import { createAgent, HumanMessage, AIMessage, ToolMessage } from "langchain";
 import type { Message } from "../types/chat.ts";
 import { createMemoryTools, getAccessInternet } from "../service/ai/tool.ts";
 import env from "../config/env.ts";
@@ -75,8 +75,28 @@ Web search rules:
   const stream = await agent.stream(
     {
       messages: messages.map((message) => {
-        if (message.author == "ai") return new AIMessage(message.content);
-        else return new HumanMessage(message.content);
+        if (message.author === "ai") {
+          return new AIMessage({
+            content: message.content === "NO CONTENT" ? "" : message.content,
+            ...(message.toolCalls?.length
+              ? {
+                  tool_calls: message.toolCalls.map((call) => ({
+                    name: call.name ?? "",
+                    args: call.arguments ?? {},
+                    id: call.id ?? "",
+                    type: "tool_call" as const,
+                  })),
+                }
+              : {}),
+          });
+        }
+        if (message.author === "tool") {
+          return new ToolMessage({
+            content: message.content,
+            tool_call_id: message.toolCallId ?? "",
+          });
+        }
+        return new HumanMessage(message.content);
       }),
     },
     {
