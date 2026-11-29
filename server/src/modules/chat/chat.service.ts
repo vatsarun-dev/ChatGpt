@@ -5,7 +5,7 @@ import ConversationRepo from "../../repository/conversation.repo.ts";
 import MessageRepo from "../../repository/message.repo.ts";
 import UserRepo from "../../repository/user.repo.ts";
 import * as error from "../../shared/error/globalError.ts";
-import { AIMessage } from "langchain";
+import { AIMessage, ToolMessage } from "langchain";
 
 function extractTextContent(content: unknown): string {
   if (typeof content === "string") return content;
@@ -13,7 +13,12 @@ function extractTextContent(content: unknown): string {
   return content
     .map((part) => {
       if (typeof part === "string") return part;
-      if (part && typeof part === "object" && "text" in part && typeof part.text === "string") {
+      if (
+        part &&
+        typeof part === "object" &&
+        "text" in part &&
+        typeof part.text === "string"
+      ) {
         return part.text;
       }
       return "";
@@ -111,6 +116,13 @@ export default class ChatService {
                 arguments: call.args ?? {},
                 id: call.id ?? null,
               })),
+            });
+          } else if (newMessage instanceof ToolMessage) {
+            await this.messageRepo.createMessage({
+              content: extractTextContent(newMessage.content),
+              author: "ai",
+              conversationId: activeConversationId,
+              toolCallId: newMessage.tool_call_id as string,
             });
           }
         }
