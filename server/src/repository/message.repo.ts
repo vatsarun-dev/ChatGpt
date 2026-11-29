@@ -3,11 +3,13 @@ import type { messageResponse } from "../types/chat.ts";
 import type { Message } from "../types/chat.ts";
 export default class MessageRepo {
   async createMessage(message: messageResponse): Promise<messageDocument> {
-    const { author, content, conversationId } = message;
+    const { author, content, conversationId, toolCalls, toolCallId } = message;
     const createdMessage = await messageModel.create({
       author,
       content,
       conversationId,
+      ...(toolCalls?.length ? { toolCalls } : {}),
+      ...(toolCallId ? { toolCallId } : {}),
     });
     return createdMessage;
   }

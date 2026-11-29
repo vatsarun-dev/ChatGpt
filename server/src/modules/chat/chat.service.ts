@@ -5,6 +5,21 @@ import ConversationRepo from "../../repository/conversation.repo.ts";
 import MessageRepo from "../../repository/message.repo.ts";
 import UserRepo from "../../repository/user.repo.ts";
 import * as error from "../../shared/error/globalError.ts";
+import { AIMessage } from "langchain";
+
+function extractTextContent(content: unknown): string {
+  if (typeof content === "string") return content;
+  if (!Array.isArray(content)) return "";
+  return content
+    .map((part) => {
+      if (typeof part === "string") return part;
+      if (part && typeof part === "object" && "text" in part && typeof part.text === "string") {
+        return part.text;
+      }
+      return "";
+    })
+    .join("");
+}
 export default class ChatService {
   private conversationRepo = new ConversationRepo();
   private messageRepo = new MessageRepo();
@@ -62,7 +77,7 @@ export default class ChatService {
     try {
       for await (const [mode, data] of stream) {
         if (mode === "messages") {
-          const [metadata, token] = data;
+          const [token] = data;
           if (
             typeof token?.getType === "function" &&
             token.getType() !== "ai"
@@ -79,6 +94,25 @@ export default class ChatService {
             .join("\n");
           res.write(`${event}\n\n`);
           (res as Response & { flush?: () => void }).flush?.();
+        } else if (mode === "values") {
+          const newMessage = data.messages.at(-1);
+
+          if (
+            newMessage &&
+            AIMessage.isInstance(newMessage) &&
+            newMessage.tool_calls?.length
+          ) {
+            await this.messageRepo.createMessage({
+              content: extractTextContent(newMessage.content) || "NO CONTENT",
+              author: "ai",
+              conversationId: activeConversationId,
+              toolCalls: newMessage.tool_calls.map((call) => ({
+                name: call.name,
+                arguments: call.args ?? {},
+                id: call.id ?? null,
+              })),
+            });
+          }
         }
       }
       await this.messageRepo.createMessage({
