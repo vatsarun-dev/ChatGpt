@@ -1,4 +1,4 @@
-import { body } from "express-validator";
+import { body, param } from "express-validator";
 import validRequest from "../utils/validationRequest.ts";
 export const chatValidation = [
   body("message")
@@ -12,6 +12,14 @@ export const chatValidation = [
     .optional()
     .isString()
     .withMessage("Conversation must be a string")
+    .bail()
+    .isMongoId()
+    .withMessage("Conversation must be a valid MongoDB ID"),
+  validRequest,
+];
+
+export const conversationIdValidation = [
+  param("conversationId")
     .isMongoId()
     .withMessage("Conversation must be a valid MongoDB ID"),
   validRequest,

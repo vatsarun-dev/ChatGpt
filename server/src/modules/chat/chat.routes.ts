@@ -1,7 +1,10 @@
 import { Router } from "express";
 import asyncHandler from "../../utils/asyncHandler.ts";
 import ChatController from "./chat.controller.ts";
-import { chatValidation } from "../../validation/chat.validation.ts";
+import {
+  chatValidation,
+  conversationIdValidation,
+} from "../../validation/chat.validation.ts";
 import authMiddleware from "../../middlewares/auth.middleware.ts";
 const chatRoutes = Router();
 const chatController = new ChatController();
@@ -13,6 +16,7 @@ chatRoutes.get(
 chatRoutes.get(
   "/conversations/:conversationId/messages",
   authMiddleware,
+  conversationIdValidation,
   asyncHandler(chatController.messagesController.bind(chatController)),
 );
 chatRoutes.post(
