@@ -38,7 +38,10 @@ export async function streamChatApi({ message, conversationId, onConversationId,
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({}));
-    throw new Error(error.message || "Could not send the message");
+    const details = Array.isArray(error.errors)
+      ? error.errors.map((item) => item?.msg).filter(Boolean).join(" · ")
+      : "";
+    throw new Error(details || error.message || "Could not send the message");
   }
 
   const newConversationId = response.headers.get("X-Conversation-Id");
