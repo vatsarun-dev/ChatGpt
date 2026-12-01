@@ -128,6 +128,13 @@ export default class ChatService {
         }
       }
 
+      if (aiMessage.trim()) {
+        await this.messageRepo.createMessage({
+          content: aiMessage,
+          author: "ai",
+          conversationId: activeConversationId,
+        });
+      }
       await this.conversationRepo.touch(activeConversationId);
       res.end();
     } catch (error) {
