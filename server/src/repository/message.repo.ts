@@ -17,7 +17,7 @@ export default class MessageRepo {
   async findByConversationId(conversationId: string): Promise<Message[]> {
     const messages = await messageModel
       .find({ conversationId })
-      .sort({ createdAt: 1 })
+      .sort({ createdAt: 1, _id: 1 })
       .lean();
     return messages.map((message) => {
       if (
