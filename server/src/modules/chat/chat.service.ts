@@ -89,8 +89,8 @@ export default class ChatService {
           ) {
             continue;
           }
-          const content = token.content;
-          if (typeof content !== "string" || !content) continue;
+          const content = extractTextContent(token?.content);
+          if (!content) continue;
 
           aiMessage += content;
           const event = content
