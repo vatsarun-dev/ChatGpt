@@ -156,6 +156,9 @@ export default class ChatService {
     if (!conversation || String(conversation.userId) !== req.user.id) {
       return null;
     }
-    return this.messageRepo.findByConversationId(conversationId);
+    const messages = await this.messageRepo.findByConversationId(conversationId);
+    return messages.filter(
+      (message) => message.author !== "tool" && !message.toolCalls?.length,
+    );
   }
 }
