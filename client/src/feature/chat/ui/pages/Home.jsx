@@ -109,7 +109,7 @@ const Home = () => {
   const submitMessage = async (event) => {
     event.preventDefault();
     const text = message.trim();
-    if (!text || sending) return;
+    if (!text || sending || loadingConversation) return;
 
     setMessage("");
     setError("");
@@ -390,7 +390,7 @@ const Home = () => {
                 <div className="flex justify-end px-1 pb-0.5">
                   <button
                     type="submit"
-                    disabled={!message.trim() || sending}
+                    disabled={!message.trim() || sending || loadingConversation}
                     className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-black hover:bg-zinc-200 disabled:cursor-not-allowed disabled:bg-white/[0.08] disabled:text-zinc-600"
                   >
                     <ArrowUp className="h-4 w-4" />
