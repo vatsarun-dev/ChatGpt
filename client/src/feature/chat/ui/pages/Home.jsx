@@ -58,6 +58,7 @@ const Home = () => {
   }, [loadConversations]);
 
   const startNewChat = () => {
+    if (sending) return;
     historyRequestRef.current += 1;
     setLoadingConversation(false);
     setConversationId(null);
@@ -77,6 +78,7 @@ const Home = () => {
   };
 
   const openConversation = async (id) => {
+    if (sending) return;
     const requestId = ++historyRequestRef.current;
     setLoadingConversation(true);
     setError("");
@@ -177,6 +179,7 @@ const Home = () => {
           </div>
           <button
             onClick={startNewChat}
+            disabled={sending}
             className="flex h-10 w-10 items-center justify-center rounded-xl text-zinc-500 hover:bg-white/[0.06]"
             title="New chat"
           >
@@ -187,6 +190,7 @@ const Home = () => {
         <div className="px-3 pt-2">
           <button
             onClick={startNewChat}
+            disabled={sending}
             className="flex w-full items-center gap-3 rounded-xl border border-white/[0.08] bg-white/[0.035] px-3 py-2.5 text-sm text-zinc-300 hover:bg-white/[0.07]"
           >
             <Plus className="h-4 w-4" />
@@ -203,6 +207,7 @@ const Home = () => {
               <button
                 key={item._id}
                 onClick={() => openConversation(item._id)}
+                disabled={sending}
                 className={`group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm hover:bg-white/[0.05] ${conversationId === item._id ? "bg-white/[0.07] text-zinc-100" : "text-zinc-400"}`}
               >
                 <MessageSquare className="h-4 w-4 shrink-0 text-zinc-600" />
