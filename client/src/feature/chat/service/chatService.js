@@ -70,13 +70,20 @@ export async function streamChatApi({ message, conversationId, onConversationId,
     }
   };
 
-  while (true) {
-    const { value, done } = await reader.read();
-    buffer += decoder.decode(value || new Uint8Array(), { stream: !done });
-    const events = buffer.split("\n\n");
-    buffer = events.pop() || "";
-    readEvents(events);
-    if (done) break;
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      buffer += decoder.decode(value, { stream: !done });
+      const events = buffer.split("\n\n");
+      buffer = events.pop() || "";
+      readEvents(events);
+      if (done) break;
+    }
+    if (buffer) readEvents([buffer]);
+  } catch (error) {
+    await reader.cancel().catch(() => {});
+    throw error;
+  } finally {
+    reader.releaseLock();
   }
-  if (buffer) readEvents([buffer]);
 }
