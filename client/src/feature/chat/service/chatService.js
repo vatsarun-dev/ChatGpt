@@ -16,6 +16,7 @@ export async function streamChatApi({ message, conversationId, onConversationId,
       credentials: "include",
       headers: {
         "Content-Type": "application/json",
+        Accept: "text/event-stream",
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: JSON.stringify({
@@ -42,6 +43,12 @@ export async function streamChatApi({ message, conversationId, onConversationId,
       ? error.errors.map((item) => item?.msg).filter(Boolean).join(" · ")
       : "";
     throw new Error(details || error.message || "Could not send the message");
+  }
+
+  const contentType = response.headers.get("Content-Type")?.split(";")[0];
+  if (contentType?.trim().toLowerCase() !== "text/event-stream") {
+    await response.body?.cancel();
+    throw new Error("The server did not return a chat event stream");
   }
 
   const newConversationId = response.headers.get("X-Conversation-Id");
