@@ -120,11 +120,15 @@ const Home = () => {
       { id: crypto.randomUUID(), author: "ai", content: "" },
     ]);
 
+    let receivedConversationId = false;
     try {
       await streamChatApi({
         message: text,
         conversationId,
-        onConversationId: (id) => setConversationId(id),
+        onConversationId: (id) => {
+          receivedConversationId = true;
+          setConversationId(id);
+        },
         onText: (chunk) => {
           setMessages((current) => {
             const updated = [...current];
@@ -139,7 +143,6 @@ const Home = () => {
           });
         },
       });
-      await loadConversations();
     } catch (err) {
       setError(err.message || "The response stream was interrupted.");
       setMessages((current) => {
@@ -149,6 +152,7 @@ const Home = () => {
           : current;
       });
     } finally {
+      if (receivedConversationId) await loadConversations();
       setSending(false);
     }
   };
