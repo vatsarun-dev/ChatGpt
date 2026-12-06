@@ -391,6 +391,7 @@ const Home = () => {
                       submitMessage(event);
                     }
                   }}
+                  aria-label="Message"
                   rows={1}
                   placeholder="Message ChatGPT..."
                   className="max-h-32 min-h-[44px] w-full resize-none bg-transparent px-3 py-2.5 text-sm leading-6 text-white outline-none placeholder:text-zinc-600"
@@ -398,6 +399,7 @@ const Home = () => {
                 <div className="flex justify-end px-1 pb-0.5">
                   <button
                     type="submit"
+                    aria-label="Send message"
                     disabled={!message.trim() || sending || loadingConversation}
                     className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-black hover:bg-zinc-200 disabled:cursor-not-allowed disabled:bg-white/[0.08] disabled:text-zinc-600"
                   >
