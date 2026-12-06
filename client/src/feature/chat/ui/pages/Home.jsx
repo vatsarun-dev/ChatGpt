@@ -368,7 +368,10 @@ const Home = () => {
             </div>
           )}
           {error && (
-            <p className="mx-auto mt-3 max-w-3xl text-sm text-red-400">
+            <p
+              role="alert"
+              className="mx-auto mt-3 max-w-3xl text-sm text-red-400"
+            >
               {error}
             </p>
           )}
