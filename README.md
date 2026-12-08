@@ -1,5 +1,12 @@
 # ChatGpt
 
+## Local development
+
+1. Install dependencies with `npm install` in both `server` and `client`.
+2. Create `server/.env` with the backend variables listed below. Use a local or development MongoDB, set `FRONTEND_URL=http://localhost:5173`, and set `NODE_ENV=development`.
+3. In `server`, run `npm run build` and then `npm start`. Rebuild and restart after backend changes.
+4. In `client`, run `npm run dev` and open the URL Vite prints. The client defaults to `http://localhost:5000` for the API. If you change the backend port, set `VITE_API_URL` in `client/.env.local`.
+
 ## Deployment configuration
 
 The backend needs these environment variables in the hosting service:
