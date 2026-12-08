@@ -7,6 +7,7 @@ The backend needs these environment variables in the hosting service:
 - `MONGOURL`: MongoDB connection string for the deployed database.
 - `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET`: separate signing secrets.
 - `OPENROUTER_API_KEY`: an active OpenRouter API key. For a provider `401 User not found`, check that the key is valid in the backend host's environment settings; if it is, retry in case of a provider outage.
+- `TVLY_API_KEY`: an active Tavily API key for the assistant’s web search tool.
 - `FRONTEND_URL`: the deployed frontend's origin (for example, `https://your-app.example.com`), with no API path.
 - `NODE_ENV=production`
 - `PORT`: set by most hosts automatically; the server defaults to `5000`.
