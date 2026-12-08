@@ -7,6 +7,14 @@
 3. In `server`, run `npm run build` and then `npm start`. Rebuild and restart after backend changes.
 4. In `client`, run `npm run dev` and open the URL Vite prints. The client defaults to `http://localhost:5000` for the API. If you change the backend port, set `VITE_API_URL` in `client/.env.local`.
 
+## Chat API
+
+Send an access token in the `Authorization: Bearer <token>` header.
+
+- `POST /api/person1/chat` accepts a JSON body with a `message` string and an optional `conversationId`. A successful request streams the reply as server-sent events and returns the conversation ID in the `X-Conversation-Id` header.
+- `GET /api/person1/conversations` lists the signed-in user’s conversations, most recently updated first.
+- `GET /api/person1/conversations/:conversationId/messages` returns the visible transcript for a conversation owned by the signed-in user.
+
 ## Deployment configuration
 
 The backend needs these environment variables in the hosting service:
