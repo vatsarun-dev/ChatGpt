@@ -62,7 +62,9 @@ export const getAccessInternet = tool(
       topic: z
         .enum(["general", "news", "finance"])
         .optional()
-        .describe("Use 'news' for news/current events, 'finance' for markets, or 'general' otherwise"),
+        .describe(
+          "Use 'news' for news/current events, 'finance' for markets, or 'general' otherwise",
+        ),
     }),
   },
 );
