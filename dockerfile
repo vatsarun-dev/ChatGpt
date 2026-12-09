@@ -21,4 +21,4 @@ RUN npm install
 COPY --from=Backend-builder /app/dist ./
 COPY --from=Frontend-builder /app/dist ./public ./
 EXPOSE 5050
-CMD ["node", "index.js"]
+CMD ["node", "server.js"]
